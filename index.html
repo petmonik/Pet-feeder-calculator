@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pet Feeder Calculator</title>
+<style>
+  :root { color-scheme: light dark; --bg: #eef4f3; --ink: #12343b; --field: #fff; --accent: #0f6e70; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #102427; --ink: #e3f1ef; --field: #1a373b; --accent: #2b8c8d; } }
+  body { background: var(--bg); color: var(--ink); font-family: system-ui, sans-serif; max-width: 26rem; margin: auto; padding: 1rem; }
+  label { display: block; margin-top: .8rem; }
+  input, select, button { width: 100%; box-sizing: border-box; padding: .7rem; font: inherit; border-radius: .5rem; border: 1px solid var(--accent); background: var(--field); color: var(--ink); }
+  button { margin-top: 1.2rem; background: var(--accent); color: #fff; }
+  #result { font-size: 1.2rem; }
+</style>
+</head>
+<body>
+<h1>Pet Feeder Calculator</h1>
+<p>For healthy adult cats and dogs. An estimate, not veterinary advice.</p>
+<label>Pet <select id="species"><option value="cat">Cat</option><option value="dog">Dog</option></select></label>
+<label>Status <select id="status"><option value="neutered">Neutered</option><option value="intact">Intact</option></select></label>
+<label>Weight (kg) <input id="weightKg" type="number" step="0.1" min="0"></label>
+<label>Food energy (kcal/kg) <input id="kcalPerKg" type="number" min="0"></label>
+<label>Meals per day <input id="meals" type="number" min="1" value="2"></label>
+<label>Grams per feeder portion <input id="gramsPerPortion" type="number" step="0.1" min="0"></label>
+<button id="go">Calculate portions</button>
+<p id="result" aria-live="polite"></p>
+<script src="calculator.js"></script>
+<script>
+  const value = (id) => document.getElementById(id).value;
+  document.getElementById('go').addEventListener('click', () => {
+    const out = document.getElementById('result');
+    try {
+      const input = { species: value('species'), status: value('status') };
+      for (const id of ['weightKg', 'kcalPerKg', 'meals', 'gramsPerPortion']) input[id] = Number(value(id));
+      const r = calculate(input);
+      out.textContent = r.portionsPerMeal < 1
+        ? `Target is ${r.gramsPerMeal.toFixed(1)} g per meal, too small for this portion size. Try fewer meals.`
+        : `Target: ${r.gramsPerDay.toFixed(0)} g per day. Set ${r.portionsPerMeal} portion(s) per meal (${r.dispensedPerDay.toFixed(0)} g per day dispensed).`;
+    } catch (error) {
+      out.textContent = error.message;
+    }
+  });
+</script>
+</body>
+</html>
